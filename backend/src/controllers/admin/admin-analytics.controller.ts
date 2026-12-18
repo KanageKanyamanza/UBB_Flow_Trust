@@ -4,19 +4,33 @@ import type { AdminRequest } from '../../middleware/admin.middleware.js'
 
 export class AdminAnalyticsController {
   static async overview(_req: AdminRequest, res: Response) {
-    const [totalOrgs, totalUsers, pendingDocuments, avgScoreResult, criticalAlerts] = await Promise.all([
+    const [totalOrgs, totalUsers, pendingDocuments, allScores, criticalAlerts] = await Promise.all([
       prisma.organization.count(),
       prisma.user.count(),
       prisma.document.count({ where: { status: 'SUBMITTED' } }),
-      prisma.trustScore.aggregate({ _avg: { score: true } }),
+      prisma.trustScore.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: { orgId: true, score: true },
+      }),
       prisma.alert.count({ where: { severity: 'CRITICAL', isAck: false } }),
     ])
+
+    // Moyenne du dernier score de chaque organisation (allScores est trié du plus récent au plus ancien)
+    const latestByOrg = new Map<string, number>()
+    for (const s of allScores) {
+      if (!latestByOrg.has(s.orgId)) latestByOrg.set(s.orgId, s.score)
+    }
+    const latestScores = Array.from(latestByOrg.values())
+    const avgTrustScore = latestScores.length === 0
+      ? 0
+      : Math.round(latestScores.reduce((sum, score) => sum + score, 0) / latestScores.length)
+
 
     res.json({
       totalOrgs,
       totalUsers,
       pendingDocuments,
-      avgTrustScore: Math.round(avgScoreResult._avg.score ?? 0),
+      avgTrustScore,
       criticalAlerts,
     })
   }

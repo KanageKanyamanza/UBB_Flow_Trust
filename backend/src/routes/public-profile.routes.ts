@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import prisma from '../config/prisma.js'
-import { isAuthenticated } from '../middleware/auth.middleware.js'
+import { isAuthenticated, authorizeRole } from '../middleware/auth.middleware.js'
+import { getTrustGrade } from '../utils/trust-grade.js'
 
 const router: ReturnType<typeof Router> = Router()
 
@@ -38,16 +39,6 @@ router.get('/:slug', async (req, res) => {
       select: { score: true, createdAt: true }
     })
 
-    // Calculer le grade à partir du score
-    const getGrade = (score: number) => {
-      if (score >= 90) return 'AAA'
-      if (score >= 80) return 'AA'
-      if (score >= 70) return 'A'
-      if (score >= 60) return 'BBB'
-      if (score >= 50) return 'BB'
-      return 'B'
-    }
-
     res.json({
       slug: publicProfile.slug,
       isActive: publicProfile.isActive,
@@ -66,7 +57,7 @@ router.get('/:slug', async (req, res) => {
       trust: latestScore
         ? {
             score: latestScore.score,
-            grade: getGrade(latestScore.score),
+            grade: getTrustGrade(latestScore.score),
             calculatedAt: latestScore.createdAt
           }
         : null
@@ -81,7 +72,7 @@ router.get('/:slug', async (req, res) => {
  * Crée ou met à jour le profil public de l'organisation connectée.
  * Requiert une authentification (OWNER).
  */
-router.post('/setup', isAuthenticated, async (req: any, res) => {
+router.post('/setup', isAuthenticated, authorizeRole(['OWNER']), async (req: any, res) => {
   try {
     const orgId = req.user.orgId
     const { slug, isActive } = req.body

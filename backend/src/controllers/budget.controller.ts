@@ -1,6 +1,9 @@
 import type { Response } from 'express'
+import { TxnCategory } from '@prisma/client'
 import type { AuthRequest } from '../middleware/auth.middleware.js'
 import { BudgetService } from '../services/budget.service.js'
+
+const VALID_CATEGORIES = new Set<string>(Object.values(TxnCategory))
 
 export class BudgetController {
   static async getBudgets(req: AuthRequest, res: Response) {
@@ -18,8 +21,17 @@ export class BudgetController {
     try {
       const orgId = req.user!.orgId
       const { category, amount, accountId: bodyAccountId } = req.body
+
+      if (!VALID_CATEGORIES.has(category)) {
+        return res.status(400).json({ error: 'Invalid category' })
+      }
+      const numericAmount = Number(amount)
+      if (!Number.isFinite(numericAmount) || numericAmount < 0) {
+        return res.status(400).json({ error: 'Invalid amount' })
+      }
+
       const accountId = req.user!.accountId || bodyAccountId || null
-      const budget = await BudgetService.setBudget(orgId, category, amount, accountId)
+      const budget = await BudgetService.setBudget(orgId, category, numericAmount, accountId)
       res.json(budget)
     } catch (error: any) {
       res.status(500).json({ error: error.message })

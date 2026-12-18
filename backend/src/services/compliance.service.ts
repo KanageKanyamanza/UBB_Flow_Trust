@@ -117,37 +117,45 @@ export class ComplianceService {
     const template = await prisma.checklistTemplate.findUnique({
       where: { market }
     })
-    
+
     if (!template) {
-      throw new Error(`No template found for market \${market}`)
+      throw new Error(`No template found for market ${market}`)
     }
 
     const existingDocs = await prisma.document.findMany({
       where: { orgId }
     })
 
-    const missingRequirements = []
+    const missing: string[] = []
+    const inReview: string[] = []
 
     for (const requirement of template.requirements) {
       const targetType = this.requirementToTypeMap[requirement]
-      let isPresent = false
+      let hasVerified = false
+      let hasInReview = false
 
       if (targetType) {
-        const matchingDoc = existingDocs.find(d => 
-          d.type.toUpperCase() === targetType.toUpperCase() && 
-          d.status === 'VERIFIED'
-        )
-        if (matchingDoc) {
-          isPresent = true
+        for (const doc of existingDocs) {
+          if (doc.type.toUpperCase() !== targetType.toUpperCase()) continue
+          if (doc.status === 'VERIFIED') {
+            hasVerified = true
+            break
+          }
+          if (doc.status === 'DRAFT' || doc.status === 'SUBMITTED') {
+            hasInReview = true
+          }
         }
       }
 
-      if (!isPresent) {
-        missingRequirements.push(requirement)
+      if (hasVerified) continue
+      if (hasInReview) {
+        inReview.push(requirement)
+      } else {
+        missing.push(requirement)
       }
     }
 
-    return missingRequirements
+    return { missing, inReview }
   }
 
   static async syncChecklist(orgId: string) {

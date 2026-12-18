@@ -37,7 +37,12 @@ describe('GET /api/admin/analytics/overview', () => {
     mocked.organization.count.mockResolvedValue(12 as never)
     mocked.user.count.mockResolvedValue(48 as never)
     mocked.document.count.mockResolvedValue(7 as never)
-    mocked.trustScore.aggregate.mockResolvedValue({ _avg: { score: 66.6 } } as never)
+    // dernier score par organisation (tri createdAt desc) : 70 et 63 → moyenne 66,5 → 67
+    mocked.trustScore.findMany.mockResolvedValue([
+      { orgId: 'org-a', score: 70 },
+      { orgId: 'org-b', score: 63 },
+      { orgId: 'org-a', score: 10 },
+    ] as never)
     mocked.alert.count.mockResolvedValue(3 as never)
 
     const res = await request(app).get('/api/admin/analytics/overview').set('Authorization', `Bearer ${token}`)
@@ -57,7 +62,7 @@ describe('GET /api/admin/analytics/overview', () => {
     mocked.organization.count.mockResolvedValue(0 as never)
     mocked.user.count.mockResolvedValue(0 as never)
     mocked.document.count.mockResolvedValue(0 as never)
-    mocked.trustScore.aggregate.mockResolvedValue({ _avg: { score: null } } as never)
+    mocked.trustScore.findMany.mockResolvedValue([] as never)
     mocked.alert.count.mockResolvedValue(0 as never)
 
     const res = await request(app).get('/api/admin/analytics/overview').set('Authorization', `Bearer ${token}`)

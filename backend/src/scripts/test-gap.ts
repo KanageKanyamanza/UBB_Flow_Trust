@@ -54,7 +54,7 @@ async function runTest() {
   }
 
   console.log('Running getMissingDocuments...')
-  const missing = await ComplianceService.getMissingDocuments(orgId, market)
+  const { missing } = await ComplianceService.getMissingDocuments(orgId, market)
   
   console.log('\n--- TEST RESULT ---')
   console.log('Expected missing: ["Registre du Commerce (RCCM)", "Autre Document Inconnu"]')
@@ -62,7 +62,7 @@ async function runTest() {
   
   // Verify result
   const expected = ["Registre du Commerce (RCCM)", "Autre Document Inconnu"]
-  const isCorrect = missing.length === expected.length && missing.every(val => expected.includes(val))
+  const isCorrect = missing.length === expected.length && missing.every((val: string) => expected.includes(val))
   
   if (isCorrect) {
     console.log('\n✅ Test PASSED!')

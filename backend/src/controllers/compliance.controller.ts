@@ -43,8 +43,8 @@ export class ComplianceController {
         return res.status(400).json({ error: 'Market is required' })
       }
       const orgId = (req as any).user.orgId
-      const missing = await ComplianceService.getMissingDocuments(orgId, market)
-      res.json({ missing })
+      const { missing, inReview } = await ComplianceService.getMissingDocuments(orgId, market)
+      res.json({ missing, inReview })
     } catch (error: any) {
       console.error('[ComplianceController] Error getting gap:', error)
       res.status(500).json({ error: error.message || 'Internal server error' })
