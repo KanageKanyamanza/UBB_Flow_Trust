@@ -15,22 +15,16 @@ export class AdminAnalyticsController {
       prisma.alert.count({ where: { severity: 'CRITICAL', isAck: false } }),
     ])
 
-    let avgTrustScore = 0
-    if (Array.isArray(allScores)) {
-      const latestByOrg = new Map<string, number>()
-      for (const s of allScores) {
-        if (!latestByOrg.has(s.orgId)) latestByOrg.set(s.orgId, s.score)
-      }
-      const latestScores = Array.from(latestByOrg.values())
-      avgTrustScore =
-        latestScores.length === 0
-          ? 0
-          : Math.round(latestScores.reduce((sum, score) => sum + score, 0) / latestScores.length)
-    } else {
-      // Backward-compat fallback (should not happen in production)
-      const avgScoreResult = await (prisma.trustScore as any).aggregate({ _avg: { score: true } })
-      avgTrustScore = Math.round(avgScoreResult?._avg?.score ?? 0)
+    // Moyenne du dernier score de chaque organisation (allScores est trié du plus récent au plus ancien)
+    const latestByOrg = new Map<string, number>()
+    for (const s of allScores) {
+      if (!latestByOrg.has(s.orgId)) latestByOrg.set(s.orgId, s.score)
     }
+    const latestScores = Array.from(latestByOrg.values())
+    const avgTrustScore = latestScores.length === 0
+      ? 0
+      : Math.round(latestScores.reduce((sum, score) => sum + score, 0) / latestScores.length)
+
 
     res.json({
       totalOrgs,
