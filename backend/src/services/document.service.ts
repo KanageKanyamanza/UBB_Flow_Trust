@@ -14,6 +14,7 @@ export class DocumentService {
         type,
         name,
         orgId,
+        status: 'SUBMITTED',
         versions: {
           create: {
             fileUrl,
@@ -82,6 +83,11 @@ export class DocumentService {
       }
     })
 
+    await prisma.document.update({
+      where: { id: docId },
+      data: { status: 'SUBMITTED' },
+    })
+
     // Déclenche un recalcul du score après ajout d'une nouvelle version
     scoreQueue.enqueue(orgId)
     // Invalide le cache des documents pour cet org
@@ -98,8 +104,8 @@ export class DocumentService {
 
     if (!doc) throw new Error('Document not found')
 
-    if (doc.status !== 'DRAFT') {
-      throw new Error('Seuls les documents au statut DRAFT peuvent être supprimés pour garantir l\'immutabilité.')
+    if (doc.status !== 'DRAFT' && doc.status !== 'SUBMITTED') {
+      throw new Error('Seuls les documents au statut DRAFT ou SUBMITTED peuvent être supprimés pour garantir l\'immutabilité.')
     }
 
     // Delete files from storage

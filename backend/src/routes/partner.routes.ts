@@ -7,6 +7,7 @@ import {
 } from '../middleware/consent-grant.middleware.js'
 import prisma from '../config/prisma.js'
 import type { ConsentGrantRequest } from '../middleware/consent-grant.middleware.js'
+import { getTrustGrade } from '../utils/trust-grade.js'
 
 const router: ReturnType<typeof Router> = Router()
 
@@ -147,7 +148,7 @@ router.get('/trust-score', requireConsentScope('trust:read'), async (req: Consen
       }
     })
 
-    res.json(score)
+    res.json({ ...score, grade: getTrustGrade(score.score) })
   } catch (error: any) {
     res.status(500).json({ error: error.message })
   }
