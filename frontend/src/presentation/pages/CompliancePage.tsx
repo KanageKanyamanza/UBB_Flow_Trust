@@ -22,11 +22,11 @@ export default function CompliancePage() {
     { id: "address", title: t('compliance.journey.steps.address.title'), icon: MapPin, description: t('compliance.journey.steps.address.desc') },
   ]
   const { user } = useAuth()
-  const ownerOnly = user?.role !== 'OWNER'
-  const { data: trustData, isLoading: trustLoading } = useGetTrustScoreQuery(undefined, { skip: ownerOnly })
-  const { isLoading: docsLoading } = useGetDocumentsQuery(undefined, { skip: ownerOnly })
-  const { data: complianceData, isLoading: complianceLoading } = useGetComplianceQuery(undefined, { skip: ownerOnly })
-  const { data: gapData } = useGetGapQuery({ market: complianceData?.market ?? 'LOCAL' }, { skip: ownerOnly })
+  const isNotOwner = user?.role !== 'OWNER'
+  const { data: trustData, isLoading: trustLoading } = useGetTrustScoreQuery(undefined, { skip: isNotOwner })
+  const { isLoading: docsLoading } = useGetDocumentsQuery(undefined, { skip: isNotOwner })
+  const { data: complianceData, isLoading: complianceLoading } = useGetComplianceQuery(undefined, { skip: isNotOwner })
+  const { data: gapData } = useGetGapQuery({ market: complianceData?.market ?? 'LOCAL' }, { skip: isNotOwner })
   const [refreshScore, { isLoading: isRefreshing }] = useRefreshTrustScoreMutation()
   const [uploadDocument, { isLoading: isUploading }] = useUploadDocumentMutation()
   const [startCompliance, { isLoading: isStarting }] = useStartComplianceMutation()
