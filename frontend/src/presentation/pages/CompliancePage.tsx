@@ -22,10 +22,11 @@ export default function CompliancePage() {
     { id: "address", title: t('compliance.journey.steps.address.title'), icon: MapPin, description: t('compliance.journey.steps.address.desc') },
   ]
   const { user } = useAuth()
-  const { data: trustData, isLoading: trustLoading } = useGetTrustScoreQuery()
-  const { isLoading: docsLoading } = useGetDocumentsQuery()
-  const { data: complianceData, isLoading: complianceLoading } = useGetComplianceQuery()
-  const { data: gapData } = useGetGapQuery({ market: 'LOCAL' })
+  const ownerOnly = user?.role !== 'OWNER'
+  const { data: trustData, isLoading: trustLoading } = useGetTrustScoreQuery(undefined, { skip: ownerOnly })
+  const { isLoading: docsLoading } = useGetDocumentsQuery(undefined, { skip: ownerOnly })
+  const { data: complianceData, isLoading: complianceLoading } = useGetComplianceQuery(undefined, { skip: ownerOnly })
+  const { data: gapData } = useGetGapQuery({ market: complianceData?.market ?? 'LOCAL' }, { skip: ownerOnly })
   const [refreshScore, { isLoading: isRefreshing }] = useRefreshTrustScoreMutation()
   const [uploadDocument, { isLoading: isUploading }] = useUploadDocumentMutation()
   const [startCompliance, { isLoading: isStarting }] = useStartComplianceMutation()
@@ -216,7 +217,7 @@ export default function CompliancePage() {
       if (addressFile) await handleUpload("ADDRESS_PROOF", addressFile)
       // Selfie upload etc.
       
-      await startCompliance({ market: 'LOCAL' }).unwrap()
+      await startCompliance({ market: complianceData?.market ?? 'LOCAL' }).unwrap()
       setJourneyCompleted(true)
     } catch (err) {
       alert(t('compliance.errors.submitFailed'))
@@ -472,7 +473,16 @@ export default function CompliancePage() {
                 </div>
               </div>
             ))}
-            {reasons.length === 0 && (!gapData || gapData.missing.length === 0) && (
+            {gapData?.inReview.map((req: string) => (
+              <div key={`review-${req}`} className="flex items-start gap-4 p-4 bg-white/5 rounded-2xl border border-white/5">
+                <Clock className="w-6 h-6 text-muted-foreground shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-sm tracking-tight">{req}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{t('compliance.inReviewDoc')}</p>
+                </div>
+              </div>
+            ))}
+            {reasons.length === 0 && (!gapData || (gapData.missing.length === 0 && gapData.inReview.length === 0)) && (
               <div className="flex flex-col items-center justify-center py-10 text-center space-y-4 bg-trust/10 rounded-2xl border border-trust/20 border-dashed">
                 <div className="p-4 bg-trust/20 rounded-full text-trust">
                   <CheckCircle2 size={40} />

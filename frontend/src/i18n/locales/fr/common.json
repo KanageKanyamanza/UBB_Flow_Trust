@@ -63,6 +63,7 @@
       "noAccount": "Pas encore de compte ?",
       "register": "S'enregistrer",
       "forgotPassword": "Mot de passe oublié ?",
+      "forgotPasswordHint": "Mot de passe oublié ? Contactez le propriétaire de votre espace.",
       "sslNote": "Sécurité chiffrée SSL",
       "euHosting": "Données hébergées en UE",
       "partnerToken": "Code de partage (Token JWT)",
@@ -203,8 +204,9 @@
     "ubosTitle": "Bénéficiaires Effectifs (UBO)",
     "accountsHidden": "Comptes bancaires masqués",
     "accountsHiddenDesc": "Les comptes bancaires n'ont pas été partagés. Le périmètre requiert le scope accounts:read.",
-    "accountsTitle": "Comptes Bancaires Certifiés",
-    "accountsDesc": "Soldes mis à jour en temps réel via Open Banking",
+    "accountsTitle": "Comptes déclarés",
+    "accountsDesc": "Soldes calculés à partir des flux enregistrés par l'entreprise",
+    "registrationNo": "RCCM",
     "noAccounts": "Aucun compte bancaire configuré.",
     "txHidden": "Historique des transactions masqué",
     "txHiddenDesc": "L'historique des transactions n'est pas partagé. Le périmètre requiert le scope transactions:read.",
@@ -277,6 +279,7 @@
     "factorsImpact": "Facteurs d'impact",
     "actionRequired": "Action requise pour augmenter votre score et rassurer vos partenaires financiers.",
     "missingDoc": "Document manquant pour le marché LOCAL.",
+    "inReviewDoc": "En cours de validation par UBB",
     "exemplaryProfile": "Profil Exemplaire",
     "exemplaryProfileDesc": "Félicitations ! Votre profil est complet et prêt pour un audit par nos partenaires financiers.",
     "status": {
@@ -396,6 +399,7 @@
     "notSet": "Non défini",
     "vigilance": "Vigilance : Dépassement",
     "setBudget": "Fixer un budget pour comparer",
+    "saveError": "Impossible d'enregistrer le budget. Réessayez.",
     "categories": {
       "SALES": "Ventes",
       "COGS": "Coût des marchandises",
@@ -594,7 +598,12 @@
     },
     "roles": {
       "OWNER": "Propriétaire",
-      "AGENT": "Gérant / Agent"
+      "AGENT": "Gérant / Agent",
+      "FINANCE": "Finance",
+      "OPS": "Opérations",
+      "ADVISOR": "Conseiller",
+      "AUDITOR": "Auditeur (lecture seule)",
+      "PARTNER_READONLY": "Partenaire (lecture seule)"
     },
     "modal": {
       "create": "Ajouter un Collaborateur",

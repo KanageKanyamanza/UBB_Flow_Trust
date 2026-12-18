@@ -63,6 +63,7 @@
       "noAccount": "No account yet?",
       "register": "Register",
       "forgotPassword": "Forgot password?",
+      "forgotPasswordHint": "Forgot your password? Contact your workspace owner.",
       "sslNote": "SSL encrypted security",
       "euHosting": "Data hosted in the EU",
       "partnerToken": "Sharing code (JWT Token)",
@@ -186,8 +187,9 @@
     "ubosTitle": "Beneficial Owners (UBO)",
     "accountsHidden": "Bank accounts hidden",
     "accountsHiddenDesc": "Bank accounts have not been shared. The scope requires accounts:read.",
-    "accountsTitle": "Certified Bank Accounts",
-    "accountsDesc": "Balances updated in real time via Open Banking",
+    "accountsTitle": "Declared accounts",
+    "accountsDesc": "Balances computed from the flows recorded by the company",
+    "registrationNo": "Registration No.",
     "noAccounts": "No bank account configured.",
     "txHidden": "Transaction history hidden",
     "txHiddenDesc": "Transaction history is not shared. The scope requires transactions:read.",
@@ -277,6 +279,7 @@
     "factorsImpact": "Impact factors",
     "actionRequired": "Action required to improve your score and reassure your financial partners.",
     "missingDoc": "Document missing for the LOCAL market.",
+    "inReviewDoc": "Under validation by UBB",
     "exemplaryProfile": "Exemplary Profile",
     "exemplaryProfileDesc": "Congratulations! Your profile is complete and ready for an audit by our financial partners.",
     "status": {
@@ -396,6 +399,7 @@
     "notSet": "Not set",
     "vigilance": "Warning: Over Budget",
     "setBudget": "Set a budget to compare",
+    "saveError": "Unable to save the budget. Please try again.",
     "categories": {
       "SALES": "Sales",
       "COGS": "Cost of goods",
@@ -594,7 +598,12 @@
     },
     "roles": {
       "OWNER": "Owner",
-      "AGENT": "Manager / Agent"
+      "AGENT": "Manager / Agent",
+      "FINANCE": "Finance",
+      "OPS": "Operations",
+      "ADVISOR": "Advisor",
+      "AUDITOR": "Auditor (read-only)",
+      "PARTNER_READONLY": "Partner (read-only)"
     },
     "modal": {
       "create": "Add a Member",

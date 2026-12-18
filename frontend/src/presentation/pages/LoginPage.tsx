@@ -142,7 +142,7 @@ const LoginPage: React.FC = () => {
                   <label className="text-sm font-medium leading-none" htmlFor="password">
                     {t('auth.login.password')}
                   </label>
-                  <a href="#" className="text-xs text-trust hover:underline">{t('auth.login.forgotPassword')}</a>
+                  <span className="text-xs text-muted-foreground">{t('auth.login.forgotPasswordHint')}</span>
                 </div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />

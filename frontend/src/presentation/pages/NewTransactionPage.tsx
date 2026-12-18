@@ -5,10 +5,17 @@ import { ChevronLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../components/ui/button'
 import { Seo } from '../components/seo/Seo'
+import { useAuth } from '@/application/context/AuthContext'
+import { canWriteFinance } from '@/shared/utils/permissions'
 
 const NewTransactionPage: React.FC = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { user } = useAuth()
+
+  if (!canWriteFinance(user?.role)) {
+    return <div className="p-8 text-center text-muted-foreground">{t('compliance.accessRestricted')}</div>
+  }
 
   const handleSuccess = () => {
     navigate('/transactions')

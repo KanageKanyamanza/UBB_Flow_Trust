@@ -21,17 +21,21 @@ export interface PartnerAccount {
   id: string
   name: string
   type: string
-  balance: number
+  balance: number | string
   currency: string
 }
 
 export interface PartnerTransaction {
   id: string
-  amount: number
-  type: string
+  amount: string
+  direction: 'IN' | 'OUT'
+  currency: string
+  method: string
   category: string
-  description: string
+  counterparty?: string | null
+  notes?: string | null
   occurredAt: string
+  accountId: string
 }
 
 export interface PartnerTrustScore {
