@@ -351,8 +351,9 @@ const TeamPage: React.FC = () => {
                   disabled={editingMember?.role === 'OWNER'}
                   className="flex h-10 w-full rounded-md border border-white/10 bg-background px-3 py-2 text-sm text-white focus:outline-none focus:border-flow disabled:opacity-50"
                 >
-                  <option value="AGENT" className="bg-neutral-900">{t('team.modal.agentRole')}</option>
-                  <option value="OWNER" className="bg-neutral-900">{t('team.modal.ownerRole')}</option>
+                  {(['AGENT', 'FINANCE', 'OPS', 'ADVISOR', 'AUDITOR', 'PARTNER_READONLY', 'OWNER'] as const).map((memberRole) => (
+                    <option key={memberRole} value={memberRole} className="bg-neutral-900">{t(`team.roles.${memberRole}`)}</option>
+                  ))}
                 </select>
               </div>
 

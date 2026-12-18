@@ -7,10 +7,14 @@ import { useTranslation } from 'react-i18next'
 import { useListTransactionsQuery } from '@/infrastructure/api/transactionApi'
 import { format } from 'date-fns'
 import { Seo } from '../components/seo/Seo'
+import { useAuth } from '@/application/context/AuthContext'
+import { canWriteFinance } from '@/shared/utils/permissions'
 
 const TransactionsPage: React.FC = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const canWrite = canWriteFinance(user?.role)
   const { data: transactions, isLoading } = useListTransactionsQuery()
 
   const exportToCSV = () => {
@@ -70,7 +74,7 @@ const TransactionsPage: React.FC = () => {
                 <Download size={14} />
                 {t('transactions.exportCSV')}
              </Button>
-             <Link to="/transactions/new">
+             {canWrite && <Link to="/transactions/new">
                <Button
                   variant="flow"
                   className="gap-2 font-black uppercase text-[10px] tracking-widest shadow-xl shadow-flow/20 glow-flow px-6"
@@ -78,7 +82,7 @@ const TransactionsPage: React.FC = () => {
                   <Plus size={16} />
                   {t('transactions.newTransaction')}
                 </Button>
-             </Link>
+             </Link>}
           </div>
         </header>
       </div>
@@ -88,7 +92,7 @@ const TransactionsPage: React.FC = () => {
       <div className="fixed bottom-20 left-0 w-[30%] h-[30%] bg-trust/5 blur-[100px] rounded-full pointer-events-none -z-10" />
 
       <div className="space-y-6">
-        <TransactionList onAddClick={() => navigate('/transactions/new')} />
+        <TransactionList onAddClick={canWrite ? () => navigate('/transactions/new') : undefined} />
       </div>
     </div>
   )

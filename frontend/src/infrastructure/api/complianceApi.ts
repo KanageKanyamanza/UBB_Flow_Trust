@@ -14,7 +14,7 @@ export const complianceApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ['Document'],
     }),
-    getGap: builder.query<{ missing: string[] }, { market: string }>({
+    getGap: builder.query<{ missing: string[]; inReview: string[] }, { market: string }>({
       query: ({ market }) => `/compliance/gap?market=${market}`,
       providesTags: ['Document'],
     }),

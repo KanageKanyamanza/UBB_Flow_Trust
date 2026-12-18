@@ -8,6 +8,7 @@ import { CreateAccountModal } from '../components/accounts/CreateAccountModal'
 import { useGetAccountsQuery } from '../../infrastructure/api/accountApi'
 import { useAuth } from '../../application/context/AuthContext'
 import { Seo } from '../components/seo/Seo'
+import { canWriteAccounts } from '@/shared/utils/permissions'
 
 const AccountsPage: React.FC = () => {
   const { t } = useTranslation()
@@ -24,7 +25,7 @@ const AccountsPage: React.FC = () => {
             <h1 className="text-3xl font-bold tracking-tight">{t('accounts.title')}</h1>
             <p className="text-muted-foreground">{t('accounts.subtitle')}</p>
           </div>
-          {user?.role === 'OWNER' && (
+          {canWriteAccounts(user?.role) && (
             <Button
               variant="flow"
               onClick={() => setIsModalOpen(true)}
@@ -53,10 +54,10 @@ const AccountsPage: React.FC = () => {
             <div className="space-y-1">
               <h3 className="text-xl font-medium">{t('accounts.empty')}</h3>
               <p className="text-muted-foreground max-w-md mx-auto">
-                {user?.role === 'OWNER' ? t('accounts.emptyOwnerDesc') : t('accounts.emptyAgentDesc')}
+              {canWriteAccounts(user?.role) ? t('accounts.emptyOwnerDesc') : t('accounts.emptyAgentDesc')}
               </p>
             </div>
-            {user?.role === 'OWNER' && (
+            {canWriteAccounts(user?.role) && (
               <Button variant="secondary" className="mt-4" onClick={() => setIsModalOpen(true)}>
                 {t('accounts.addAccount')}
               </Button>
@@ -71,7 +72,7 @@ const AccountsPage: React.FC = () => {
         )}
 
         {/* Create Account Modal */}
-        {user?.role === 'OWNER' && (
+        {canWriteAccounts(user?.role) && (
           <CreateAccountModal 
             isOpen={isModalOpen} 
             onClose={() => setIsModalOpen(false)} 

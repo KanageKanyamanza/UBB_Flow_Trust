@@ -33,9 +33,13 @@ import { useGetRecurringRulesQuery, useDeleteRecurringRuleMutation } from '../..
 import { RecurringRule } from '../../infrastructure/api/recurringRuleApi'
 import { RecurringRuleModal } from '../components/recurring-rules/RecurringRuleModal'
 import { Seo } from '../components/seo/Seo'
+import { useAuth } from '@/application/context/AuthContext'
+import { canWriteFinance } from '@/shared/utils/permissions'
 
 const RecurringRulesPage: React.FC = () => {
   const { t, i18n } = useTranslation()
+  const { user } = useAuth()
+  const canWrite = canWriteFinance(user?.role)
   const [currentDate, setCurrentDate] = useState(new Date())
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { data: rules, isLoading } = useGetRecurringRulesQuery()
@@ -105,10 +109,10 @@ const RecurringRulesPage: React.FC = () => {
             </h1>
             <p className="text-muted-foreground">{t('recurringRules.subtitle')}</p>
           </div>
-          <Button className="gap-2 bg-flow text-white hover:bg-flow/90" onClick={() => setIsModalOpen(true)}>
+          {canWrite && <Button className="gap-2 bg-flow text-white hover:bg-flow/90" onClick={() => setIsModalOpen(true)}>
             <Plus size={16} />
             {t('recurringRules.newRule')}
-          </Button>
+          </Button>}
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -221,13 +225,13 @@ const RecurringRulesPage: React.FC = () => {
                           )}>
                             {rule.direction === 'IN' ? '+' : '-'}{new Intl.NumberFormat('fr-FR').format(Number(rule.amount))}
                           </p>
-                          <button 
+                          {canWrite && <button
                             onClick={() => deleteRule(rule.id)}
                             className="mt-2 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all p-1"
                             title="Supprimer la règle"
                           >
                             <Trash2 size={14} />
-                          </button>
+                          </button>}
                         </div>
                       </div>
                     </div>
@@ -239,7 +243,7 @@ const RecurringRulesPage: React.FC = () => {
         </div>
       </main>
 
-      <RecurringRuleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      {canWrite && <RecurringRuleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />}
     </div>
   )
 }

@@ -3,6 +3,8 @@ import { Building2, Smartphone, Wallet, Coins, Trash2, TrendingUp, AlertCircle }
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Button } from '../ui/button'
 import { Account, useDeleteAccountMutation } from '../../../infrastructure/api/accountApi'
+import { useAuth } from '../../../application/context/AuthContext'
+import { canWriteAccounts } from '../../../shared/utils/permissions'
 
 interface AccountCardProps {
   account: Account
@@ -23,6 +25,8 @@ const typeLabels = {
 }
 
 export const AccountCard: React.FC<AccountCardProps> = ({ account }) => {
+  const { user } = useAuth()
+  const canDelete = canWriteAccounts(user?.role)
   const [deleteAccount, { isLoading }] = useDeleteAccountMutation()
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const Icon = typeIcons[account.type] || Coins
@@ -53,7 +57,7 @@ export const AccountCard: React.FC<AccountCardProps> = ({ account }) => {
             </p>
           </div>
         </div>
-        <Button
+        {canDelete && <Button
           variant="ghost"
           size="sm"
           onClick={handleDelete}
@@ -61,7 +65,7 @@ export const AccountCard: React.FC<AccountCardProps> = ({ account }) => {
           className="text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
         >
           <Trash2 size={16} />
-        </Button>
+        </Button>}
       </CardHeader>
       <CardContent>
         <div className="space-y-1">

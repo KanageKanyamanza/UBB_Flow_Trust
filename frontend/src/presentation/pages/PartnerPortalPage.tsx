@@ -142,7 +142,7 @@ const PartnerPortalPage: React.FC = () => {
               </span>
             </div>
             <p className="text-sm text-muted-foreground mt-0.5">
-              SIREN / N° : {profile?.registrationNo} &bull; {profile?.address}
+              {t('partner.registrationNo')}: {profile?.registrationNo} &bull; {profile?.address}
             </p>
           </div>
         </div>
@@ -178,7 +178,7 @@ const PartnerPortalPage: React.FC = () => {
             ) : trustScore ? (
               <>
                 <span className="text-6xl font-black text-white tracking-tight">{trustScore.score}<span className="text-2xl text-muted-foreground">/100</span></span>
-                <span className="text-xl font-bold text-trust mt-2 tracking-wide">Grade {trustScore.grade}</span>
+                {trustScore.grade && <span className="text-xl font-bold text-trust mt-2 tracking-wide">Grade {trustScore.grade}</span>}
                 <p className="text-xs text-muted-foreground text-center mt-3 leading-normal max-w-[200px]">{t('partner.scoreDesc')}</p>
               </>
             ) : (
@@ -258,7 +258,7 @@ const PartnerPortalPage: React.FC = () => {
                     <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">{account.type}</p>
                     <p className="text-base font-semibold text-white mt-0.5 truncate">{account.name}</p>
                     <p className="text-2xl font-black text-white mt-4">
-                      {account.balance.toLocaleString('fr-FR', { style: 'currency', currency: account.currency })}
+                      {Number(account.balance).toLocaleString('fr-FR')} {account.currency || 'XAF'}
                     </p>
                   </div>
                 ))}
@@ -308,14 +308,14 @@ const PartnerPortalPage: React.FC = () => {
                         <td className="py-3 pl-2 text-muted-foreground">
                           {new Date(tx.occurredAt).toLocaleDateString('fr-FR')}
                         </td>
-                        <td className="py-3 font-medium text-white">{tx.description}</td>
+                        <td className="py-3 font-medium text-white">{tx.counterparty || tx.notes || '—'}</td>
                         <td className="py-3">
                           <span className="bg-white/5 border border-white/5 text-white/80 px-2 py-0.5 rounded text-xs">
-                            {tx.category}
+                            {t(`budget.categories.${tx.category}`, { defaultValue: tx.category })}
                           </span>
                         </td>
-                        <td className={`py-3 text-right font-black pr-2 ${tx.type === 'INFLOW' ? 'text-emerald-400' : 'text-red-400'}`}>
-                          {tx.type === 'INFLOW' ? '+' : '-'} {tx.amount.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
+                        <td className={`py-3 text-right font-black pr-2 ${tx.direction === 'IN' ? 'text-emerald-400' : 'text-red-400'}`}>
+                          {tx.direction === 'IN' ? '+' : '-'} {Number(tx.amount).toLocaleString('fr-FR')} {tx.currency || 'XAF'}
                         </td>
                       </tr>
                     ))}

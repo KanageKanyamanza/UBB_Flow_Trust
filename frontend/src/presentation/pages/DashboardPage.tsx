@@ -32,6 +32,7 @@ import { cn } from '@/shared/utils/utils'
 import { SkeletonKpiCard, SkeletonChart } from '../components/ui/skeleton'
 import { useToast } from '../../application/context/ToastContext'
 import { Seo } from '../components/seo/Seo'
+import { canWriteFinance } from '@/shared/utils/permissions'
 
 const DashboardPage: React.FC = () => {
   const { t, i18n } = useTranslation()
@@ -62,12 +63,12 @@ const DashboardPage: React.FC = () => {
           <div className="space-y-1">
             <div className="flex items-center gap-4 justify-between">
               <h1 className="text-3xl font-bold tracking-tight">{t('pages.dashboard')}</h1>
-              <Link to="/transactions/new">
+              {canWriteFinance(user?.role) && <Link to="/transactions/new">
                 <Button variant="flow" size="sm" className="h-8 rounded-full px-4 gap-2 text-[10px] font-black uppercase tracking-widest shadow-lg shadow-flow/20">
                   <Plus size={14} />
                   <span className="hidden md:block">{t('transactions.newTransaction')}</span>
                 </Button>
-              </Link>
+              </Link>}
             </div>
             <p className="text-muted-foreground">{t('dashboard.subtitle')}</p>
           </div>

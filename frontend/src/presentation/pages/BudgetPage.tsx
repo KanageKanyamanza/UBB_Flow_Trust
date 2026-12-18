@@ -22,6 +22,7 @@ import { motion } from 'framer-motion'
 import { useAuth } from '../../application/context/AuthContext'
 import { useGetAccountsQuery } from '../../infrastructure/api/accountApi'
 import { Seo } from '../components/seo/Seo'
+import { canWriteFinance } from '@/shared/utils/permissions'
 
 const BudgetPage: React.FC = () => {
   const { t, i18n } = useTranslation()
@@ -34,6 +35,7 @@ const BudgetPage: React.FC = () => {
 
   const [isEditing, setIsEditing] = useState<string | null>(null)
   const [editAmount, setEditAmount] = useState<string>('')
+  const [saveError, setSaveError] = useState<string | null>(null)
   
   const { data: comparison, isLoading } = useGetBudgetComparisonQuery({
     accountId: selectedAccountId || undefined
@@ -47,12 +49,17 @@ const BudgetPage: React.FC = () => {
   }
 
   const handleSave = async (category: string) => {
-    await setBudget({ 
-      category, 
-      amount: parseFloat(editAmount) || 0,
-      accountId: selectedAccountId || null
-    })
-    setIsEditing(null)
+    setSaveError(null)
+    try {
+      await setBudget({
+        category,
+        amount: parseFloat(editAmount) || 0,
+        accountId: selectedAccountId || null
+      }).unwrap()
+      setIsEditing(null)
+    } catch {
+      setSaveError(t('budget.saveError'))
+    }
   }
 
   const exportToCSV = () => {
@@ -100,6 +107,7 @@ const BudgetPage: React.FC = () => {
             {t('budget.exportCSV')}
           </Button>
         </header>
+        {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
 
         {user?.role === 'OWNER' && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white/5 border border-white/10 rounded-2xl animate-fade-in">
@@ -181,7 +189,7 @@ const BudgetPage: React.FC = () => {
                             <div className="text-right">
                               <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-black mb-1">{t('budget.budgetTarget')}</p>
                               <div className="flex items-center justify-end gap-2 font-mono text-sm">
-                                {isEditing === item.category ? (
+                                {isEditing === item.category && canWriteFinance(user?.role) ? (
                                   <div className="flex items-center gap-1 bg-white/5 rounded-lg p-1 border border-flow/50">
                                     <input
                                       type="number"
@@ -205,7 +213,7 @@ const BudgetPage: React.FC = () => {
                                       <X size={16} />
                                     </button>
                                   </div>
-                                ) : selectedAccountId === "" ? (
+                                ) : selectedAccountId === "" || !canWriteFinance(user?.role) ? (
                                    <div className="flex items-center gap-3 bg-white/5 px-3 py-1.5 rounded-xl border border-white/5 text-muted-foreground/60 cursor-not-allowed">
                                      <span className="font-bold text-white/80">
                                        {item.budget === 0 ? t('budget.notSet') : `${new Intl.NumberFormat('fr-FR').format(item.budget)} CFA`}
