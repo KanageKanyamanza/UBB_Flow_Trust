@@ -7,6 +7,7 @@ import rateLimit from 'express-rate-limit'
 import path from 'path'
 
 import { validateContentType, sanitizeBody } from './middleware/security.middleware.js'
+import { authLimiterOptions, apiLimiterOptions } from './config/rate-limit.js'
 import authRoutes from './routes/auth.routes.js'
 import accountRoutes from './routes/account.routes.js'
 import transactionRoutes from './routes/transaction.routes.js'
@@ -46,22 +47,10 @@ const port = process.env.PORT || 5000
 app.set('trust proxy', 1)
 
 // Rate limiting : Auth routes (anti brute-force)
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 5,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { error: 'Trop de tentatives de connexion. Réessayez dans 15 minutes.' }
-})
+const authLimiter = rateLimit(authLimiterOptions)
 
 // Rate limiting : Global API
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 200,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { error: 'Trop de requêtes. Veuillez patienter.' }
-})
+const limiter = rateLimit(apiLimiterOptions)
 
 const allowedOrigins = [
   'http://localhost:5173',
