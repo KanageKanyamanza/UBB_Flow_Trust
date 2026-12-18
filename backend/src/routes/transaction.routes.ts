@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { TransactionController } from '../controllers/transaction.controller.js'
-import { isAuthenticated } from '../middleware/auth.middleware.js'
+import { isAuthenticated, authorizeRole } from '../middleware/auth.middleware.js'
+import { FINANCE_WRITERS } from '../config/permissions.js'
 
 const router: ReturnType<typeof Router> = Router()
 
@@ -12,7 +13,7 @@ router.use(isAuthenticated)
  * @desc    Create a new transaction and update account balance
  * @access  Private
  */
-router.post('/', TransactionController.create)
+router.post('/', authorizeRole(FINANCE_WRITERS), TransactionController.create)
 
 /**
  * @route   GET /transactions
@@ -33,13 +34,13 @@ router.get('/:id', TransactionController.getOne)
  * @desc    Update a transaction and adjust account balance
  * @access  Private
  */
-router.put('/:id', TransactionController.update)
+router.put('/:id', authorizeRole(FINANCE_WRITERS), TransactionController.update)
 
 /**
  * @route   DELETE /transactions/:id
  * @desc    Delete a transaction and reverse its impact on account balance
  * @access  Private
  */
-router.delete('/:id', TransactionController.delete)
+router.delete('/:id', authorizeRole(FINANCE_WRITERS), TransactionController.delete)
 
 export default router
