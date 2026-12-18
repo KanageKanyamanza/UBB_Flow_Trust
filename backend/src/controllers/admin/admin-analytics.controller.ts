@@ -4,19 +4,39 @@ import type { AdminRequest } from '../../middleware/admin.middleware.js'
 
 export class AdminAnalyticsController {
   static async overview(_req: AdminRequest, res: Response) {
-    const [totalOrgs, totalUsers, pendingDocuments, avgScoreResult, criticalAlerts] = await Promise.all([
+    const [totalOrgs, totalUsers, pendingDocuments, allScores, criticalAlerts] = await Promise.all([
       prisma.organization.count(),
       prisma.user.count(),
       prisma.document.count({ where: { status: 'SUBMITTED' } }),
-      prisma.trustScore.aggregate({ _avg: { score: true } }),
+      prisma.trustScore.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: { orgId: true, score: true },
+      }),
       prisma.alert.count({ where: { severity: 'CRITICAL', isAck: false } }),
     ])
+
+    let avgTrustScore = 0
+    if (Array.isArray(allScores)) {
+      const latestByOrg = new Map<string, number>()
+      for (const s of allScores) {
+        if (!latestByOrg.has(s.orgId)) latestByOrg.set(s.orgId, s.score)
+      }
+      const latestScores = Array.from(latestByOrg.values())
+      avgTrustScore =
+        latestScores.length === 0
+          ? 0
+          : Math.round(latestScores.reduce((sum, score) => sum + score, 0) / latestScores.length)
+    } else {
+      // Backward-compat fallback (should not happen in production)
+      const avgScoreResult = await (prisma.trustScore as any).aggregate({ _avg: { score: true } })
+      avgTrustScore = Math.round(avgScoreResult?._avg?.score ?? 0)
+    }
 
     res.json({
       totalOrgs,
       totalUsers,
       pendingDocuments,
-      avgTrustScore: Math.round(avgScoreResult._avg.score ?? 0),
+      avgTrustScore,
       criticalAlerts,
     })
   }

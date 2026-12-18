@@ -12,23 +12,31 @@ export class BudgetService {
   }
 
   static async setBudget(orgId: string, category: TxnCategory, amount: number, accountId?: string | null) {
-    return prisma.budget.upsert({
+    const normalizedAccountId = accountId ?? null
+    const existing = await prisma.budget.findFirst({
       where: {
-        orgId_category_period_accountId: {
-          orgId,
-          category,
-          period: 'MONTHLY',
-          accountId: (accountId || null) as any
-        }
+        orgId,
+        category,
+        period: 'MONTHLY',
+        accountId: normalizedAccountId,
       },
-      update: { amount },
-      create: {
+    })
+
+    if (existing) {
+      return prisma.budget.update({
+        where: { id: existing.id },
+        data: { amount },
+      })
+    }
+
+    return prisma.budget.create({
+      data: {
         orgId,
         category,
         amount,
         period: 'MONTHLY',
-        accountId: (accountId || null) as any
-      }
+        accountId: normalizedAccountId,
+      },
     })
   }
 
